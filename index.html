@@ -2,175 +2,27 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amazon Work Tracker</title>
+<meta name="theme-color" content="#102a43"><title>Amazon Work Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#18212f;background:#f4f6f8}
-*{box-sizing:border-box}body{margin:0;padding:20px}.app{max-width:850px;margin:auto;display:grid;gap:15px}
-header,.card{background:white;border:1px solid #e2e7ed;border-radius:16px;padding:17px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:22px;margin:0 0 5px}h2{font-size:17px;margin:0 0 13px}.muted{color:#64748b;font-size:13px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-button,input{font:inherit}button{border:1px solid #d5dce5;background:white;border-radius:10px;padding:9px 13px;cursor:pointer}
-button.primary{background:#176b43;color:white;border-color:#176b43;font-weight:650}
-button:disabled{opacity:.5;cursor:not-allowed}
-input{border:1px solid #d5dce5;border-radius:9px;padding:9px;background:#fff;max-width:100%}
-input[type=date]{flex:1;min-width:140px}input[type=number]{width:105px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:13px 0}
-.day{padding:10px 3px;min-height:82px;display:grid;gap:5px;align-content:center;text-align:center}
-.day.work{border:2px solid #169653;background:#eaf7ef}.day.wl{border:2px solid #d59a19;background:#fff7df}
-.day small{color:#64748b}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat{background:#f3f6f8;border-radius:12px;padding:12px}.stat strong{display:block;font-size:21px;margin-top:4px}
-.big{font-size:29px;font-weight:750}.queue{display:grid;gap:8px;margin-top:10px}.queueitem{display:flex;justify-content:space-between;align-items:center;background:#f6f7f9;padding:10px;border-radius:10px}
-.historyitem{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e5eaf0;padding:12px 0}
-.actions{display:flex;gap:7px;flex-wrap:wrap}.notice{padding:10px;border-radius:10px;background:#edf5ff;color:#24517c;font-size:13px}
-.good{color:#137a45}.bad{color:#b42318}.hidden{display:none!important}
-.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.authgrid input{width:100%}
-@media(max-width:520px){body{padding:10px}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr}.authgrid{grid-template-columns:1fr}header{align-items:flex-start}}
+:root{--navy:#102a43;--blue:#176b87;--cyan:#e7f4f7;--paper:#f4f7fa;--ink:#183247;--muted:#708090;--line:#e3eaf0;--green:#18794e;--amber:#9a6700;--red:#b42318;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Cairo',Tahoma,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.topbar{background:linear-gradient(120deg,#102a43,#176b87);color:white;padding:24px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:23px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#d8e8ef;font-size:12px}.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.status{font-size:12px;padding:7px 12px;border-radius:30px;background:#ffffff20;color:#fff}.status.error{background:#7f1d1d}.status.warning{background:#765400}.status.synced{background:#166534}.container{max-width:1120px;margin:24px auto;padding:0 18px 48px}.welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.welcome h2{font-size:22px;margin:0}.welcome p{color:var(--muted);margin:4px 0 0;font-size:13px}.btn{border:0;background:var(--blue);color:white;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px}.btn.secondary{background:#e9f0f4;color:var(--ink)}.btn.ghost{background:#ffffff20;color:white;border:1px solid #ffffff45}.btn.danger{background:#fff0ef;color:var(--red)}.grid{display:grid;grid-template-columns:1.35fr .9fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 5px 18px #17324d08}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panel h3{margin:0;font-size:16px}.muted{color:var(--muted);font-size:13px}.week-nav{display:flex;align-items:center;gap:7px}.week-nav button{border:1px solid var(--line);background:white;border-radius:9px;padding:7px 10px;color:var(--ink)}.week-range{font-size:12px;color:var(--muted);font-weight:600}.day-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.day-row:last-child{border:0}.day-date{display:flex;flex-direction:column}.day-date strong{font-size:14px}.day-date small{color:var(--muted);font-size:11px}.status-select{min-width:145px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);font-size:13px;font-weight:700}.s-work{background:#e9f7ef;color:#176b45;border-color:#ccebd9}.s-off{background:#f1f3f5;color:#536273}.s-wl{background:#fff6df;color:#8b6200;border-color:#f4e4b7}.s-unknown{background:#eef4fa;color:#45617b}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f9fb;border:1px solid var(--line);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:19px;margin-top:4px}.stat.primary{background:var(--cyan);border-color:#d2e9ee}.stat.primary strong{color:var(--blue)}.stat.wide{grid-column:1/-1}.month-controls{display:flex;gap:8px;align-items:center}.month-controls input{border:1px solid var(--line);border-radius:9px;padding:7px;background:white;color:var(--ink)}.month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.month-cell{background:#f7f9fb;border-radius:11px;padding:10px}.month-cell small{display:block;font-size:11px;color:var(--muted)}.month-cell strong{font-size:18px}.month-pay{margin-top:10px;background:#e9f7ef;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center}.month-pay strong{color:var(--green);font-size:18px}.history{margin-top:16px}.history-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.history-item{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;text-align:right;display:grid;gap:3px;color:var(--ink)}.history-item span{font-size:12px}.history-item strong{color:var(--blue)}.history-item small{color:var(--muted)}.footer-note{font-size:11px;color:var(--muted);margin-top:14px}.modal{position:fixed;inset:0;background:#0b1d2bb8;display:grid;place-items:center;padding:16px;z-index:5}.modal[hidden]{display:none}.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:22px}.dialog h3{margin:0 0 15px}.field{display:grid;gap:5px;margin:11px 0}.field label{font-size:12px;font-weight:700}.field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;direction:ltr;text-align:left}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.auth-box{background:#f7fafc;border:1px solid var(--line);padding:12px;border-radius:12px;margin-bottom:12px}.auth-box[hidden],#account-view[hidden]{display:none}.conflict-row{border:1px solid #f0d5a3;border-radius:12px;padding:12px;margin:9px 0;display:grid;gap:7px;font-size:13px}.conflict-row div{display:flex;gap:7px}.account-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.account-line small{color:var(--muted)}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.welcome{align-items:flex-start;flex-direction:column}.month-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:430px){.container{padding-inline:12px}.panel{padding:14px}.brand h1{font-size:17px}.status-select{min-width:125px}.history-list{grid-template-columns:1fr}.week-nav{flex-wrap:wrap}.week-range{width:100%;order:3}}
 </style></head>
-<body>
-<div class="app">
-<header><div><div class="muted">PERSONAL WORK DASHBOARD</div><h1>Amazon Work Tracker 📦</h1><div class="muted">متابعة أيام الشغل والقبض وقائمة الانتظار</div></div><div id="cloudbadge" class="muted">غير متصل بالسحابة</div></header>
-
-<section class="card" id="setup">
-<h2>1) ربط قاعدة البيانات السحابية</h2>
-<p class="muted">ضع رابط مشروع Supabase ومفتاح anon/public فقط. لا تضع Service Role Key هنا أبدًا.</p>
-<div class="authgrid">
-<label>Project URL<input id="url" placeholder="https://xxxxx.supabase.co" autocomplete="url"></label>
-<label>Anon / Publishable key<input id="anon" placeholder="sb_publishable_... أو anon key" autocomplete="off"></label>
+<body><div id="app">
+<header class="topbar"><div class="brand"><div class="logo">📅</div><div><h1>Amazon Work Tracker</h1><p>متابعة أيام الشغل وحساب المرتب</p></div></div><div class="top-actions"><span id="sync-status" class="status">البيانات محلية</span><button class="btn ghost" data-action="settings">الإعدادات والحساب</button></div></header>
+<main class="container">
+<section class="welcome"><div><h2>أهلاً بيك 👋</h2><p>سجّل حالة كل يوم، والمرتب بيتحسب تلقائيًا على أساس ٤٠٠ جنيه ليوم الشغل.</p></div><button class="btn secondary" data-action="today">الرجوع للأسبوع الحالي</button></section>
+<div class="grid">
+<section class="panel"><div class="panel-head"><div><h3 id="week-title">الأسبوع الحالي</h3><div class="week-range" id="week-range"></div></div><div class="week-nav"><button data-action="prev" aria-label="الأسبوع السابق">→</button><button data-action="next" aria-label="الأسبوع التالي">←</button></div></div><div id="days-list"></div><div class="footer-note">الحالة الافتراضية «غير محدد» ولا تُحسب ضمن المرتب. الأسبوع لا يُحفظ في السجل إلا بعد أول تعديل.</div></section>
+<section class="panel"><div class="panel-head"><h3>ملخص الأسبوع</h3><span class="muted">أجر اليوم: ٤٠٠ ج.م</span></div><div class="stats"><div class="stat"><small>أيام الشغل</small><strong id="week-work-days">0</strong></div><div class="stat primary"><small>مرتب الأسبوع</small><strong id="week-pay">0 ج.م</strong></div><div class="stat wide"><small>إجمالي المرتب المسجل تاريخيًا</small><strong id="all-time-pay">0 ج.م</strong></div></div>
+<div class="panel-head" style="margin-top:24px"><h3>ملخص الشهر</h3><div class="month-controls"><input id="month-picker" type="month" aria-label="اختيار الشهر"></div></div><p id="month-title" class="muted"></p><div class="month-grid"><div class="month-cell"><small>شغل</small><strong id="month-work">0</strong></div><div class="month-cell"><small>إجازة</small><strong id="month-off">0</strong></div><div class="month-cell"><small>Waiting List</small><strong id="month-wl">0</strong></div><div class="month-cell"><small>غير محدد</small><strong id="month-unknown">0</strong></div></div><div class="month-pay"><span>مرتب الشهر</span><strong id="month-pay">0 ج.م</strong></div></section>
 </div>
-<div class="actions" style="margin-top:10px"><button class="primary" id="connect">حفظ إعدادات الاتصال</button><button id="forgetconfig">مسح الإعدادات</button></div>
-<p class="muted">بعد إعداد Supabase وتشغيل ملف SQL المرفق، سجّل حسابك بالبريد وكلمة مرور.</p>
-</section>
-
-<section class="card" id="account">
-<h2>2) حسابك والمزامنة</h2>
-<div class="authgrid">
-<label>البريد الإلكتروني<input id="email" type="email" placeholder="you@example.com" autocomplete="email"></label>
-<label>كلمة المرور<input id="password" type="password" placeholder="8 أحرف أو أكثر" autocomplete="current-password"></label>
-</div>
-<div class="actions" style="margin-top:10px"><button class="primary" id="signup">إنشاء حساب</button><button id="login">تسجيل الدخول</button><button id="logout">تسجيل الخروج</button></div>
-<div id="authmsg" class="muted" role="status" style="margin-top:8px">اربط المشروع أولًا.</div>
-<div class="notice" style="margin-top:10px">المزامنة تعمل بعد تسجيل الدخول. بيانات كل حساب معزولة عن الحسابات الأخرى بواسطة سياسات أمان قاعدة البيانات.</div>
-</section>
-
-<section class="card">
-<div class="row"><h2>أسبوع العمل</h2><span class="muted" id="weeklabel"></span></div>
-<div class="row"><button id="prev">الأسبوع السابق ‹</button><input id="weekdate" type="date"><button id="next">الأسبوع التالي ›</button></div>
-<p class="muted">اضغط على اليوم للتبديل بين شغل ثم WL ثم إجازة.</p>
-<div class="days" id="days"></div>
-<div class="muted">🟢 شغل محسوب في القبض · 🟡 قائمة انتظار غير محسوبة · ⚪ إجازة</div>
-<div class="queue" id="queue"></div>
-<div class="row" style="margin-top:12px"><button id="all">كل الأيام شغل</button><button id="clear">إلغاء الكل</button></div>
-</section>
-
-<section class="card">
-<h2>حساب المرتب</h2>
-<div class="row"><label class="muted" for="rate">أجر اليوم (جنيه)</label><input id="rate" type="number" min="0" value="400"></div>
-<div class="stat" style="margin-top:12px"><span class="muted">القبض المتوقع للأسبوع</span><div class="big" id="pay">0 جنيه</div></div>
-<div class="stats" style="margin-top:9px">
-<div class="stat"><span class="muted">أيام الشغل</span><strong id="workcount">0</strong></div>
-<div class="stat"><span class="muted">أيام الإجازة</span><strong id="offcount">7</strong></div>
-<div class="stat"><span class="muted">أيام WL</span><strong id="wlcount">0</strong></div>
-</div>
-<p class="muted">الحساب تقديري، ولا يشمل خصومات أو حوافز. WL لا يُحسب إلا بعد تغيير الحالة إلى شغل.</p>
-<div id="savestatus" class="muted" role="status">التغييرات محفوظة محليًا عند تفعيل التخزين، وتُزامن للسحابة بعد تسجيل الدخول.</div>
-</section>
-
-<section class="card">
-<div class="row"><h2>ملخص الشهر</h2><span id="monthlabel" class="muted"></span></div>
-<div class="stats"><div class="stat"><span class="muted">أيام الشغل</span><strong id="monthdays">0</strong></div><div class="stat"><span class="muted">القبض المتوقع</span><strong id="monthpay">0 ج</strong></div></div>
-</section>
-
-<section class="card">
-<div class="row"><h2>سجل الأسابيع</h2><div class="actions"><button id="export">تنزيل نسخة احتياطية</button><label class="actions" style="align-items:center"><input type="file" id="import" accept=".json,application/json" style="max-width:180px"></label></div></div>
-<div class="muted">السجل محفوظ محليًا، ويتزامن مع السحابة عند تسجيل الدخول. احتفظ بنسخة احتياطية دوريًا.</div>
-<div id="history" style="margin-top:10px">لا توجد أسابيع محفوظة بعد.</div>
-</section>
-<footer class="muted" style="text-align:center">Amazon Work Tracker · مجاني كبداية، ضمن حدود الخطة المجانية للخدمات المستخدمة.</footer>
-</div>
-<script>
-(()=>{
-const $=id=>document.getElementById(id),names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const LOCAL='awt_cloud_local_v1',CFG='awt_supabase_cfg_v1';
-let records={},current=new Date(),days=Array(7).fill('off'),ahead={},rate=400,client=null,user=null,syncTimer=null;
-const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const parse=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
-const start=d=>{let x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(12,0,0,0);return x};
-const end=d=>{let x=new Date(d);x.setDate(x.getDate()+6);return x};
-const wk=()=>key(start(current)),dates=()=>Array.from({length:7},(_,i)=>{let x=new Date(current);x.setDate(x.getDate()+i);return x});
-const money=n=>Math.round(n).toLocaleString('en-US')+' جنيه';
-const setStatus=s=>$('savestatus').textContent=s;
-function localSave(){try{localStorage.setItem(LOCAL,JSON.stringify(records));return true}catch(e){setStatus('تعذر الحفظ المحلي؛ نزّل نسخة احتياطية فورًا.');return false}}
-function currentRecord(){return {week_start:wk(),days:[...days],ahead:{...ahead},rate,updated_at:new Date().toISOString()}}
-function loadCurrent(){let r=records[wk()];days=r&&Array.isArray(r.days)?r.days.slice():Array(7).fill('off');while(days.length<7)days.push('off');ahead=r?.ahead||{};rate=Number(r?.rate??400);$('rate').value=rate;draw()}
-function renderDays(){
- $('days').innerHTML='';
- dates().forEach((d,i)=>{let b=document.createElement('button'),s=days[i];b.className='day '+(s==='work'?'work':s==='wl'?'wl':'');b.innerHTML='<small>'+names[i]+'</small><b>'+d.getDate()+'</b><span>'+(s==='work'?'✓ شغل':s==='wl'?'WL':'إجازة')+'</span>';b.setAttribute('aria-pressed',String(s!=='off'));b.onclick=()=>{days[i]=s==='off'?'work':s==='work'?'wl':'off';if(days[i]!=='wl')delete ahead[i];draw();saveWeek()};$('days').appendChild(b)})
-}
-function renderQueue(){
- $('queue').innerHTML='';
- days.forEach((s,i)=>{if(s!=='wl')return;let row=document.createElement('div');row.className='queueitem';let label=document.createElement('label');label.textContent=names[i]+' — عدد الأشخاص قبلك';let input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value=ahead[i]??1;input.setAttribute('aria-label','عدد الأشخاص قبلك يوم '+names[i]);input.oninput=()=>{ahead[i]=Math.max(0,Math.floor(Number(input.value)||0));saveWeek()};row.append(label,input);$('queue').append(row)});
- if(!$('queue').children.length){let p=document.createElement('div');p.className='muted';p.textContent='عند اختيار WL سيظهر هنا مكان تسجيل عدد الأشخاص قبلك.';$('queue').append(p)}
-}
-function draw(){
- $('weekdate').value=key(current);$('weeklabel').textContent=key(start(current))+' — '+key(end(current));$('monthlabel').textContent=current.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
- renderDays();renderQueue();calculate();
-}
-function calculate(){
- let w=days.filter(x=>x==='work').length,wl=days.filter(x=>x==='wl').length;
- $('workcount').textContent=w;$('offcount').textContent=7-w-wl;$('wlcount').textContent=wl;$('pay').textContent=money(w*rate);
- let totalDays=0,totalPay=0;Object.entries(records).forEach(([k,r])=>{let d=parse(k);if(d.getFullYear()===current.getFullYear()&&d.getMonth()===current.getMonth()){totalDays+=r.days.filter(x=>x==='work').length;totalPay+=r.days.filter(x=>x==='work').length*r.rate}});
- let saved=records[wk()];if(saved){totalDays-=saved.days.filter(x=>x==='work').length;totalPay-=saved.days.filter(x=>x==='work').length*saved.rate}
- totalDays+=w;totalPay+=w*rate;$('monthdays').textContent=totalDays;$('monthpay').textContent=money(totalPay)
-}
-function renderHistory(){
- $('history').innerHTML='';let entries=Object.entries(records).sort((a,b)=>b[0].localeCompare(a[0]));
- if(!entries.length){$('history').textContent='لا توجد أسابيع محفوظة بعد.';return}
- entries.forEach(([k,r])=>{let row=document.createElement('div');row.className='historyitem';let info=document.createElement('div'),title=document.createElement('b'),sub=document.createElement('div');title.textContent=k+' — '+key(end(parse(k)));sub.className='muted';let w=r.days.filter(x=>x==='work').length,wl=r.days.filter(x=>x==='wl').length;sub.textContent=w+' شغل · '+wl+' WL · '+money(w*r.rate);info.append(title,sub);let btn=document.createElement('button');btn.textContent='فتح';btn.onclick=()=>{current=parse(k);loadCurrent()};row.append(info,btn);$('history').append(row)})
-}
-function saveWeek(){
- const r=currentRecord();records[r.week_start]=r;localSave();renderHistory();calculate();setStatus('تم الحفظ على هذا الجهاز ✓');
- clearTimeout(syncTimer);if(user&&client){syncTimer=setTimeout(()=>syncRecord(r),700)}
-}
-async function syncRecord(r){
- if(!user||!client)return;
- try{let {error}=await client.from('work_weeks').upsert({user_id:user.id,...r},{onConflict:'user_id,week_start'});if(error)throw error;setStatus('تم الحفظ والمزامنة السحابية ✓')}
- catch(e){setStatus('تم الحفظ محليًا، لكن تعذرت المزامنة: '+(e.message||'تحقق من الاتصال وإعدادات قاعدة البيانات'))}
-}
-async function syncAll(){
- if(!user||!client)return;
- setStatus('جاري جلب سجلك من السحابة...');
- try{
-  let {data,error}=await client.from('work_weeks').select('week_start,days,ahead,rate,updated_at');if(error)throw error;
-  for(let r of data||[]){let old=records[r.week_start];if(!old||String(r.updated_at||'')>String(old.updated_at||'')){records[r.week_start]={week_start:r.week_start,days:r.days,ahead:r.ahead||{},rate:Number(r.rate)||400,updated_at:r.updated_at};}}
-  localSave();for(let [k,r] of Object.entries(records)){await client.from('work_weeks').upsert({user_id:user.id,...r},{onConflict:'user_id,week_start'})}
-  renderHistory();loadCurrent();setStatus('اكتملت المزامنة ✓');
- }catch(e){setStatus('تعذر جلب السجل السحابي: '+(e.message||'راجع إعدادات Supabase'))}
-}
-function configLoad(){try{let c=JSON.parse(localStorage.getItem(CFG)||'{}');$('url').value=c.url||'';$('anon').value=c.key||''}catch(e){}}
-function connect(){
- let url=$('url').value.trim().replace(/\/$/,''),keyval=$('anon').value.trim();
- if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(url)||!keyval){$('authmsg').textContent='راجع رابط المشروع والمفتاح.';return}
- localStorage.setItem(CFG,JSON.stringify({url,key:keyval}));
- if(!window.supabase){$('authmsg').textContent='تعذر تحميل مكتبة Supabase؛ تحقق من الإنترنت.';return}
- client=window.supabase.createClient(url,keyval);$('cloudbadge').textContent='إعدادات السحابة جاهزة';$('authmsg').textContent='تم حفظ إعدادات الاتصال. يمكنك إنشاء حساب أو تسجيل الدخول.';restoreSession()
-}
-async function restoreSession(){if(!client)return;let {data}=await client.auth.getSession();if(data.session){user=data.session.user;$('authmsg').textContent='مسجل الدخول: '+user.email; $('cloudbadge').textContent='متصل بالسحابة';syncAll()}}
-async function signup(){if(!client)return $('authmsg').textContent='اربط مشروع Supabase أولًا.';let {data,error}=await client.auth.signUp({email:$('email').value.trim(),password:$('password').value});$('authmsg').textContent=error?error.message:'تم إنشاء الحساب. إذا طلب تأكيد البريد، افتح رسالة التأكيد ثم سجّل الدخول.';if(data.user&&!data.session)$('authmsg').textContent+=' قد تحتاج تأكيد بريدك الإلكتروني.';if(data.session){user=data.user;syncAll()}}
-async function login(){if(!client)return $('authmsg').textContent='اربط مشروع Supabase أولًا.';let {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('authmsg').textContent=error.message;return}user=data.user;$('authmsg').textContent='تم تسجيل الدخول: '+user.email;$('cloudbadge').textContent='متصل بالسحابة';await syncAll()}
-async function logout(){if(client)await client.auth.signOut();user=null;$('authmsg').textContent='تم تسجيل الخروج. السجل المحلي ما زال على هذا الجهاز.';$('cloudbadge').textContent='غير مسجل الدخول'}
-$('connect').onclick=connect;$('signup').onclick=signup;$('login').onclick=login;$('logout').onclick=logout;
-$('forgetconfig').onclick=()=>{localStorage.removeItem(CFG);client=null;user=null;$('url').value='';$('anon').value='';$('authmsg').textContent='تم مسح إعدادات الاتصال من هذا المتصفح.';$('cloudbadge').textContent='غير متصل بالسحابة'};
-$('rate').oninput=()=>{rate=Math.max(0,Number($('rate').value)||0);calculate();saveWeek()};
-$('prev').onclick=()=>{current.setDate(current.getDate()-7);loadCurrent()};$('next').onclick=()=>{current.setDate(current.getDate()+7);loadCurrent()};
-$('weekdate').onchange=()=>{if($('weekdate').value){current=start(parse($('weekdate').value));loadCurrent()}};
-$('all').onclick=()=>{days=Array(7).fill('work');ahead={};draw();saveWeek()};
-$('clear').onclick=()=>{days=Array(7).fill('off');ahead={};draw();saveWeek()};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify({app:'Amazon Work Tracker',version:3,exported_at:new Date().toISOString(),weeks:records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Amazon-Work-Backup-'+key(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),src=obj.weeks||obj,n=0;for(let [k,r] of Object.entries(src)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(r.days)||r.days.length!==7||!r.days.every(x=>['work','off','wl'].includes(x)))continue;records[k]={week_start:k,days:r.days,ahead:r.ahead||{},rate:Number(r.rate)||400,updated_at:new Date().toISOString()};n++;if(user&&client)await client.from('work_weeks').upsert({user_id:user.id,...records[k]},{onConflict:'user_id,week_start'})}localSave();renderHistory();loadCurrent();alert('تم استيراد '+n+' أسبوع.')}catch(err){alert('الملف غير صالح أو لا يحتوي على بيانات متوافقة.')}e.target.value=''};
-try{records=JSON.parse(localStorage.getItem(LOCAL)||'{}')}catch(e){records={}}
-configLoad();loadCurrent();
-})();
-</script>
+<section class="panel history"><div class="panel-head"><div><h3>سجل الأسابيع السابقة</h3><p class="muted">اضغط على أي أسبوع لفتحه وتعديل أيامه.</p></div><div class="top-actions"><button class="btn secondary" data-action="export">تصدير نسخة JSON</button><button class="btn secondary" data-action="import">استيراد نسخة</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div><div id="history-list" class="history-list"></div></section>
+</main></div>
+<div id="settings-modal" class="modal" hidden><div class="dialog"><div class="panel-head"><h3>الحساب والمزامنة</h3><button class="btn secondary" data-action="close-modal">إغلاق</button></div><div class="auth-box"><div id="auth-view"><p class="muted">سجّل الدخول لمزامنة بياناتك بين أجهزتك. التطبيق يحفظ محليًا حتى بدون إنترنت.</p><div class="field"><label for="auth-email">البريد الإلكتروني</label><input id="auth-email" type="email" autocomplete="email"></div><div class="field"><label for="auth-password">كلمة المرور</label><input id="auth-password" type="password" autocomplete="current-password"></div><div class="dialog-actions"><button class="btn" data-action="signin">تسجيل الدخول</button><button class="btn secondary" data-action="signup">إنشاء حساب</button><button class="btn secondary" data-action="reset-password">استعادة كلمة المرور</button></div><p id="auth-message" class="muted"></p></div><div id="recovery-box" hidden><p class="muted">اكتب كلمة المرور الجديدة لحسابك.</p><div class="field"><label for="new-password">كلمة المرور الجديدة</label><input id="new-password" type="password" autocomplete="new-password"></div><button class="btn" data-action="save-password">حفظ كلمة المرور الجديدة</button></div><div id="account-view" hidden><div class="account-line"><strong>تم تسجيل الدخول</strong><small id="account-email"></small></div><div class="dialog-actions"><button class="btn" data-action="sync">مزامنة الآن</button><button class="btn secondary" data-action="signout">تسجيل الخروج</button></div></div></div><h3>إعدادات Supabase</h3><p class="muted">استخدم رابط المشروع وPublishable/Anon Key فقط. لا تضع Service Role Key هنا.</p><div class="field"><label for="config-url">Project URL</label><input id="config-url" type="url" placeholder="https://xxxx.supabase.co"></div><div class="field"><label for="config-key">Publishable / anon key</label><input id="config-key" type="password" placeholder="sb_publishable_… أو anon key"></div><div class="dialog-actions"><button class="btn" data-action="save-config">حفظ الإعدادات والاتصال</button></div><p class="footer-note">لن تُرسل تعديلاتك للسحابة بطريقة مباشرة غير آمنة. يلزم تفعيل وظيفة المزامنة الذرّية الموضحة في ملف SQL المرفق.</p></div></div>
+<div id="conflict-modal" class="modal" hidden><div class="dialog"><div class="panel-head"><h3>تعارض في تعديل يوم</h3><button class="btn secondary" data-action="close-modal">إغلاق</button></div><p class="muted">اليوم اتعدل على جهازك وعلى السحابة. اختار النسخة التي تريد الاحتفاظ بها؛ النسختان لم تُحذفا.</p><div id="conflict-list"></div></div></div>
+<div id="import-modal" class="modal" hidden><div class="dialog"><h3>استيراد نسخة احتياطية</h3><p id="import-preview"></p><div class="dialog-actions"><button id="confirm-import" class="btn" data-action="confirm-import" hidden>تأكيد الدمج</button><button class="btn secondary" data-action="close-modal">إغلاق</button></div></div></div>
+<script type="module" src="./app.js"></script>
 </body></html>

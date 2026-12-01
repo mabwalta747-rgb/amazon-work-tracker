@@ -1,83 +1,53 @@
-# Amazon Work Tracker — GitHub Pages + Supabase
+# Amazon Work Tracker
 
-A standalone Arabic work-week tracker. The static website is hosted by GitHub Pages; private user data is stored in Supabase.
+متتبع شخصي لأيام العمل وحساب الأجر، باللغة العربية وواجهة RTL.
 
-## Files
-- `index.html` — the complete website.
-- `supabase_setup.sql` — creates the database table and row-level security policies.
-- `.nojekyll` — tells GitHub Pages not to run Jekyll processing.
+## تشغيل الموقع محليًا
 
-## Part A — Create the free Supabase database
+1. فك ضغط الملفات في مجلد واحد.
+2. افتح `index.html` في متصفح حديث. يمكن استخدام التطبيق محليًا دون تسجيل دخول، وسيحفظ البيانات على نفس الجهاز والمتصفح.
+3. لا تُنشأ سجلات أسبوعية فارغة؛ يبدأ الأسبوع بسبعة أيام «غير محدد»، ولا يظهر في سجل الأسابيع إلا بعد أول تعديل.
+4. يتعرّف التطبيق على إعدادات الاتصال القديمة `awt_supabase_cfg_v1` وينقلها تلقائيًا. كما يحوّل سجل النسخة السابقة `awt_cloud_local_v1` إلى تنسيق النسخة الجديدة.
+5. عند تسجيل الدخول لأول مرة، إذا وُجدت بيانات زائر قديمة ولم يوجد سجل لهذا الحساب، يسألك التطبيق صراحةً إن كانت البيانات تخص هذا الحساب قبل نسخها؛ وتظل نسخة الزائر الأصلية محفوظة.
 
-1. Create an account at https://supabase.com/ and create a project.
-2. In the project dashboard, open **SQL Editor** → **New query**.
-3. Open `supabase_setup.sql`, copy all its contents, paste into the SQL editor, and click **Run**.
-4. Open **Project Settings → API Keys** (or the project's **Connect** dialog).
-5. Copy the **Project URL** and the **Publishable key** (`sb_publishable_...`). A legacy `anon` key also works.
-6. Never copy the `secret` key or legacy `service_role` key into the website. Those keys bypass Row Level Security.
-7. Keep the project dashboard available; the URL and publishable key are entered into the website later.
+## ربط Supabase
 
-## Part B — Publish with GitHub Pages (GitHub Free)
+من داخل التطبيق افتح «الإعدادات والحساب» ثم أدخل:
+- Project URL من إعدادات مشروع Supabase.
+- Publishable key أو anon public key فقط.
 
-GitHub Pages on GitHub Free requires a **public repository**. The website source will therefore be public. This is okay for this design because the browser uses only the public/publishable Supabase key and the SQL enables Row Level Security (RLS). Each signed-in user can access only rows whose `user_id` matches their own account.
+لا تضع `service_role` أو أي مفتاح سري في المتصفح.
 
-1. Sign in at https://github.com/.
-2. Click **New repository**.
-3. Repository name: `amazon-work-tracker`.
-4. Choose **Public** (required for GitHub Pages on GitHub Free).
-5. Create the repository.
-6. In the repository, choose **Add file → Upload files**.
-7. Upload `index.html`, `supabase_setup.sql`, and `.nojekyll` from this folder. You may also upload this README.
-8. Click **Commit changes**.
-9. Open the repository's **Settings → Pages**.
-10. Under **Build and deployment**, choose **Deploy from a branch**.
-11. Select branch **main** and folder **/(root)**, then click **Save**.
-12. Wait for the Pages deployment to finish. Your address will look like:
-    `https://YOUR-GITHUB-USERNAME.github.io/amazon-work-tracker/`
+يمكن تسجيل الدخول أو إنشاء حساب. يدعم التطبيق استعادة كلمة المرور عبر البريد الإلكتروني. يلزم ضبط Site URL وRedirect URLs في إعدادات Auth بمشروع Supabase لتطابق رابط الموقع المنشور.
 
-GitHub's official guide: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+### المزامنة الآمنة
 
-## Part C — Connect the website to Supabase
+المزامنة المباشرة باستخدام `upsert` على الجدول الحالي لا تمنع جهازين من الكتابة فوق تعديل بعضهما. لذلك لا يرفع التطبيق التعديلات إلى الجدول مباشرة. ملف `supabase_atomic_sync.sql` يضيف دالة RPC واحدة باسم `awt_sync_week_atomic`، ويستخدم قفل الصف داخل معاملة قاعدة البيانات لدمج التعديلات على مستوى اليوم واكتشاف التعارضات.
 
-1. Open your published GitHub Pages address.
-2. In the first card, paste the **Project URL** and **Publishable key** copied in Part A.
-3. Click **حفظ إعدادات الاتصال**.
-4. Enter your email and choose a strong password, then click **إنشاء حساب**.
-5. If Supabase asks you to confirm your email, open the confirmation email.
-6. In Supabase, open **Authentication → URL Configuration**.
-7. Set **Site URL** to your exact GitHub Pages address, for example:
-   `https://YOUR-GITHUB-USERNAME.github.io/amazon-work-tracker/`
-8. Add that same exact address under **Redirect URLs**, save, then return to the site and sign in.
-9. To use the same data on another device, open the same website, enter the same Supabase URL and publishable key, and sign in with the same account.
+هذا الملف **إضافة اختيارية تتطلب موافقة صاحب المشروع وتشغيلها يدويًا** في Supabase SQL Editor. لا يغير أعمدة الجدول ولا يحذف أو يعيد إنشاء سياسات RLS. يعتمد على أن جدول `work_weeks` وسياسات RLS الحالية تسمح للمستخدم المصادق عليه بقراءة وإضافة وتحديث صفوفه فقط. راجع الدالة وسياساتك قبل تشغيلها.
 
-## Existing weeks and backup — important
+بعد إضافة الدالة، افتح التطبيق وسجل الدخول واضغط «مزامنة الآن». عند تعارض نفس اليوم سيعرض التطبيق اختيار «اعتماد جهازي» أو «اعتماد السحابة». لا تُحذف البيانات المحلية تلقائيًا.
 
-Before moving from the previous ChatGPT preview:
-1. Open the previous tracker.
-2. Click **تنزيل نسخة احتياطية كاملة** (or the previous version's backup/export button).
-3. Keep the downloaded `.json` file somewhere safe.
-4. Open the newly published website and connect it to Supabase.
-5. Use **استعادة نسخة احتياطية من ملف** and select the JSON file.
-6. Sign in first if you want the imported weeks to upload to Supabase immediately. If imported before login, the data remains in that browser and can be synced after login.
-7. Check the week history and totals on the new site, then download a fresh backup.
+## البيانات والحسابات
 
-The importer supports the earlier tracker backup format with a `weeks` object, including the version-2 backup from the previous build.
+- الأسبوع من الأحد إلى السبت، وتُخزن التواريخ بصيغة ISO لتجنب اختلاف المناطق الزمنية.
+- الحالات: شغل، إجازة، Waiting List، غير محدد.
+- فقط «شغل» يدخل في المرتب.
+- أجر اليوم الجديد ثابت 400 جنيه. السجلات القديمة تحتفظ بسعرها التاريخي المخزن في قاعدة البيانات.
+- الملخص الشهري يحسب الأيام حسب تاريخها الفعلي حتى لو كان الأسبوع موزعًا بين شهرين.
+- التخزين المحلي مفصول بمفتاح لكل حساب؛ وضع الزائر منفصل عن الحسابات.
+- تصدير JSON ينشئ نسخة احتياطية. الاستيراد يتحقق من الملف ويصدر نسخة احتياطية تلقائيًا قبل الدمج، ولا يحذف الأسابيع الموجودة.
 
-## What gets saved
-- Work / off / WL state for each day.
-- Number of people ahead in a WL queue.
-- Daily pay rate and weekly expected pay.
-- Historical weekly records.
-- A local browser copy plus cloud copy after sign-in.
+## الاختبارات
 
-## Free plan and limitations
-- GitHub Pages hosting is free for public repositories under GitHub Free.
-- Supabase has a free tier with quotas. Free projects may be paused after a week of low activity; paused projects retain their data and can be restored. Check the current limits and status in your Supabase dashboard.
-- Supabase Free does not provide the same automatic backups as paid plans. Keep using the website's JSON backup/export regularly and store a copy outside the browser.
-- This setup targets zero cost, but free-tier limits and provider policies can change.
+افتح `tests.html` في متصفح حديث لتشغيل 12 اختبارًا للحسابات والتواريخ ودمج الأيام والتعارضات وتطبيع السجل القديم والتحقق من الاستيراد والتصدير.
 
-## Security
-- The repository is public, so do not upload personal backups, passwords, email addresses, or database contents to GitHub.
-- A Supabase publishable key is designed to be used in browser apps. It is not a password. Security depends on the RLS policies in `supabase_setup.sql`.
-- Never put a Supabase secret key or `service_role` key in `index.html`, GitHub, or any browser code.
-- Use a unique password for your tracker account.
+هذه الاختبارات محلية لوظائف التطبيق؛ لا تثبت الاتصال الحي بمشروع Supabase أو إعدادات RLS أو النشر على GitHub Pages.
+
+## النشر على GitHub Pages
+
+ارفع الملفات `index.html`, `app.js`, `tests.html`, `supabase_atomic_sync.sql`, و`README.md` إلى جذر فرع `main` (أو فرع النشر الذي تستخدمه). من Settings → Pages اختر النشر من الفرع والمجلد الجذر. بعد نجاح النشر سيكون الموقع عادة على:
+
+`https://mabwalta747-rgb.github.io/amazon-work-tracker/`
+
+لا تستبدل ملفات المشروع على الفرع الرئيسي قبل مراجعة النسخة والاحتفاظ بنسخة من ملفاتك السابقة.
